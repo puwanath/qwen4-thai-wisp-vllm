@@ -1,0 +1,7 @@
+# tests/speed.py, live service, context 1M, MTP 3, 10 Dec 2026. ttft and per_request are medians.
+thinking=off concurrency=1 requests=5 ttft_ms=60 per_request=131 total=131 tok/s
+thinking=off concurrency=8 requests=24 ttft_ms=74 per_request=84 total=643 tok/s
+thinking=off concurrency=32 requests=96 ttft_ms=130 per_request=48 total=1458 tok/s
+thinking=on concurrency=1 requests=5 ttft_ms=33 per_request=191 total=185 tok/s
+thinking=on concurrency=8 requests=24 ttft_ms=80 per_request=88 total=667 tok/s
+thinking=on concurrency=32 requests=96 ttft_ms=140 per_request=50 total=1491 tok/s

@@ -1,0 +1,14 @@
+prompt tokens (median) | exact copies | copies with a wrong Thai character | articles | out-of-dictionary words per 10k Thai chars | loops
+   125 | 128/128 | 0/128 | 96 | 1.7 | 0/96
+   813 | 128/128 | 0/128 | 96 | 1.9 | 0/96
+  1502 | 127/128 | 0/128 | 96 | 1.3 | 0/96
+  2854 | 128/128 | 0/128 | 96 | 1.2 | 0/96
+  5615 | 128/128 | 0/128 | 96 | 0.9 | 0/96
+ 11071 | 128/128 | 0/128 | 96 | 1.3 | 1/96
+ 21932 | 126/128 | 0/128 | 96 | 1.7 | 0/96
+ 43942 | 128/128 | 0/128 | 96 | 1.5 | 1/96
+loops base_mask0_nothink.jsonl.gz: 9/1445
+loops base_mask1_nothink.jsonl.gz: 18/1445
+loops openthai_mask0_nothink.jsonl.gz: 2/1445
+loops wisp_mask0_nothink.jsonl.gz: 1/1445
+loops wisp_mask1_nothink.jsonl.gz: 4/1445

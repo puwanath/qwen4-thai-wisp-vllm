@@ -1,0 +1,37 @@
+1) row norms by script
+   thai     n=   5741 mean=0.6626 median=0.6621
+   ascii    n= 127786 mean=0.8249 median=0.8235
+   han      n=  55881 mean=0.8159 median=0.8172
+   foreign  n=  55867 mean=0.7241 median=0.7226
+
+2) activations {'th_prose': (740, 2048), 'th_post_think': (144, 2048), 'bilingual_open': (54, 2048), 'controls': (170, 2048)}
+   published edit explained by my independently solved A: residual ||dW-BA||/||dW|| = 0.00742; ||dW||/||W|| = 0.22282
+   mean B[han] = [-0.  -6.8 -2.5]
+   mean B[foreign] = [-5.15 -2.3  -2.28]
+   mean B[thai] = [ 0.    0.02 -0.  ]
+   mean B[ascii] = [-2.28 -2.54 -0.  ]
+
+3) 5-fold held-out (contiguous folds): detector solved on 4/5, scored on the other 1/5
+   detector th_prose        n= 740 mean ch0/1/2 = [0.936 0.925 0.093]  ch1 p5/p95 = [0.732 1.092]
+   detector th_post_think   n= 144 mean ch0/1/2 = [0.93  0.917 0.51 ]  ch1 p5/p95 = [0.667 1.159]
+   detector bilingual_open  n=  54 mean ch0/1/2 = [0.303 0.079 0.029]  ch1 p5/p95 = [-0.143  0.387]
+   detector controls        n= 170 mean ch0/1/2 = [0.072 0.067 0.024]  ch1 p5/p95 = [-0.117  0.347]
+
+   per-token P(Han/foreign sampled), %, and top-1 unchanged vs base
+   states          method   off(.7/.8) think(1/.95)  argmax leak  top1 same
+   th_prose        base          0.500        0.887         0.54      100.0
+   th_prose        wisp          0.000        0.000         0.00       97.3
+   th_prose        bias-7        0.000        0.000         0.00       99.5
+   th_prose        ban           0.000        0.000         0.00       99.5
+   th_post_think   base          0.278        0.391         0.69      100.0
+   th_post_think   wisp          0.000        0.037         0.00       94.4
+   th_post_think   bias-7        0.000        0.000         0.00       99.3
+   th_post_think   ban           0.000        0.000         0.00       99.3
+   bilingual_open  base         89.968       87.911        90.74      100.0
+   bilingual_open  wisp         87.307       85.876        87.04       92.6
+   bilingual_open  bias-7       34.388       29.034        33.33       42.6
+   bilingual_open  ban           0.000        0.000         0.00        9.3
+   controls        base         33.611       34.116        32.35      100.0
+   controls        wisp         32.312       32.542        31.76       96.5
+   controls        bias-7       14.545       12.940        14.71       82.4
+   controls        ban           0.000        0.000         0.00       67.6

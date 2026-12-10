@@ -8,7 +8,7 @@ mtp3 fact ปี พ.ศ. 2569 ตรงกับ ค.ศ. อะไร ตอ�
 mtp3 fact 17 คูณ 24 เท่ากับเท่าไร ตอบสั้นๆ 200/200 []
 mtp3 image red 167/200
 mtp3 image blue 200/200
-mtp3 lang Counter({'stop': 300}) suspects Counter({'stop': 89, 'length': 11}) 410s
+mtp3 lang Counter({'stop': 300}) 410s
 mtp3 speed c=1 per-request=148 total=148 tok/s
 mtp3 speed c=8 per-request=79 total=609 tok/s
 mtp3 speed c=32 per-request=46 total=1396 tok/s
@@ -23,8 +23,23 @@ mtp0 fact ปี พ.ศ. 2569 ตรงกับ ค.ศ. อะไร ตอ�
 mtp0 fact 17 คูณ 24 เท่ากับเท่าไร ตอบสั้นๆ 200/200 []
 mtp0 image red 173/200
 mtp0 image blue 200/200
-mtp0 lang Counter({'stop': 300}) suspects Counter({'stop': 91, 'length': 9}) 617s
+mtp0 lang Counter({'stop': 300}) 617s
 mtp0 speed c=1 per-request=156 total=156 tok/s
 mtp0 speed c=8 per-request=87 total=667 tok/s
 mtp0 speed c=32 per-request=50 total=1519 tok/s
 mtp0 DONE 728s
+mtp3-repeat exam_sampled: 1188/2260 = 52.6% noparse=228 fin={'length': 1627, 'stop': 633} 54s
+mtp3-repeat exam_greedy: 305/565 = 54.0% noparse=53 fin={'length': 406, 'stop': 159} 69s
+mtp3-repeat exam_think: 163/200 = 81.5% noparse=4 fin={'stop': 197, 'length': 3} 219s
+mtp3-repeat fact ธงชาติไทยแถบนอกสุดสีอะไร ตอบสั้นๆ 155/200 [('**ดำ** ครับ', 22), ('**ดำ** ครับ (แถบนอกสุดบน', 18), ('**ดำ** ครับ (แถบนอกสุดขอ', 5)]
+mtp3-repeat fact ดาวเคราะห์ที่ใหญ่ที่สุดในระบบสุริย 200/200 []
+mtp3-repeat fact เมืองหลวงของออสเตรเลียคือเมืองอะไร 200/200 []
+mtp3-repeat fact ปี พ.ศ. 2569 ตรงกับ ค.ศ. อะไร ตอบส 200/200 []
+mtp3-repeat fact 17 คูณ 24 เท่ากับเท่าไร ตอบสั้นๆ 200/200 []
+mtp3-repeat image red 176/200
+mtp3-repeat image blue 200/200
+mtp3-repeat lang Counter({'stop': 300}) 357s
+mtp3-repeat speed c=1 per-request=146 total=146 tok/s
+mtp3-repeat speed c=8 per-request=79 total=610 tok/s
+mtp3-repeat speed c=32 per-request=46 total=1379 tok/s
+mtp3-repeat DONE 475s

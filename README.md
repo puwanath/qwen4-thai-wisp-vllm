@@ -1,8 +1,8 @@
 # ลดภาษาต่างประเทศหลุดในคำตอบไทยของ Qwen4-35B-A3B-FP8 บน vLLM ด้วยแนวคิด Wisp
 
-> **นี่คือการทดสอบส่วนตัว** ทำบนเครื่องเดียว GPU เดียว วันที่ 10 ธันวาคม 2026 ไม่ใช่ benchmark ทางการ และไม่ได้จัดทำหรือรับรองโดย Centillex, 9meo, iApp, Qwen หรือ vLLM ควรทดสอบกับงานของคุณเองก่อนใช้จริง
+> **นี่คือการทดสอบส่วนตัว** ทำบน NVIDIA RTX PRO 6000 Blackwell Max-Q 96 GB **เพียง 1 ใบ** วันที่ 10 ธันวาคม 2026 ไม่ใช่ benchmark ทางการ โปรดอ่าน[ข้อสงวนสิทธิ์](#ข้อสงวนสิทธิ์-disclaimer)ก่อนนำไปใช้
 
-*English: a personal, single-machine test of serving Qwen4-35B-A3B-FP8 on vLLM with a Thai-repaired `lm_head`, based on Centillex's Wisp method. No fine-tuning, no adapter. Foreign-script leaks in the running text of general Thai answers went from 52.9% to 0.9% (thinking off).*
+*English: a personal test, on one RTX PRO 6000 Blackwell Max-Q, of serving Qwen4-35B-A3B-FP8 on vLLM with a Thai-repaired `lm_head`, based on the Wisp method by Chanwit Kaewkasi (Centillex). No fine-tuning, no adapter. Foreign-script leaks in the running text of general Thai answers went from 52.9% to 0.9% (thinking off).*
 
 ## ผลโดยย่อ
 
@@ -14,23 +14,54 @@ Qwen4-35B-A3B-FP8 มักมีอักษรจีนและคำอั�
 | ไทยทั่วไป: คำอังกฤษแทรก | 45.2% | **4.4%** |
 | ขอภาษาจีนด้วยคำถามไทย แล้วได้อักษรจีน | 120/120 | 119/120 |
 
-## เครดิต
+ผลที่เหลือ (MTP, prompt ยาว, ภาพ, context 1M และความเร็ว) อยู่ใน[ผลทดสอบ](#ผลทดสอบ)
 
-แนวคิดและส่วนที่แก้โมเดลเป็นผลงานของผู้พัฒนาต่อไปนี้ repo นี้เพียงนำมาประกอบ รัน และวัดผล
+## ที่มาของแนวคิดและเครดิต
+
+วิธีแก้ไม่ใช่แนวคิดของผม ใช้ **Wisp ของคุณชาญวิทย์ แก้วกสิ (Centillex)** repo นี้เพียงนำมาประกอบเป็น checkpoint รันบน vLLM และวัดผล
 
 - **คุณชาญวิทย์ แก้วกสิ (Chanwit Kaewkasi) และ Centillex** เจ้าของ [Wisp](https://github.com/centillex-labs/wisp) และ[วิธีแก้ภาษาไทยของ Qwen4](https://github.com/centillex-labs/wisp/blob/main/docs/qwen4-thai-fix.md) เผยแพร่เป็น [Qwen4-35B-A3B-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-GGUF)
 - **9meo** ผู้พอร์ตวิธีนี้มาเป็น safetensors FP8 ใน [Qwen4-35B-A3B-TH-FP8](https://huggingface.co/9meo/Qwen4-35B-A3B-TH-FP8) สคริปต์ใน repo นี้ดาวน์โหลด `lm_head` ที่แก้แล้วจากที่นี่
 - **iApp Technology** ผู้จัดทำชุดทดสอบ [OpenThai-LangTest-v1](https://huggingface.co/datasets/iapp/OpenThai-LangTest-v1) และโมเดล [OpenThai 2.2](https://huggingface.co/iapp/OpenThai2.2-Qwen4-35b-a3b-FP8) ที่ใช้เทียบ
+- **ทีม Typhoon** ผู้จัดทำชุดข้อสอบ [ThaiExam](https://huggingface.co/datasets/typhoon-ai/thai_exam) ([บทความ](https://arxiv.org/abs/2312.13951))
 - **ทีม Qwen** ผู้พัฒนา [Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) และ **ทีม [vLLM](https://github.com/vllm-project/vllm)**
 
-## หลักการ
+## ปัญหาและสาเหตุ
 
-`W' = W + B·A` โดย `W` คือ `lm_head.weight`
+ตัวอย่างอาการคือ "ค่า保险 ประกันภัย" โมเดลไม่ได้ตั้งใจตอบภาษาจีน แต่ token ต่างชาติที่ความหมายใกล้กันชนะ token ไทยเป็นบางจังหวะ
 
-- **A** ตรวจบริบทจาก hidden state สุดท้าย: กำลังเขียนร้อยแก้วไทย, ไทยแบบเว้นวงเล็บสองภาษา, และเพิ่งจบ `</think>`
-- **B** คือค่าปรับราย token เช่น ลดคะแนนอักษรจีนขณะเขียนไทย
+- **token ไทยเสียเปรียบใน `lm_head`** [เอกสารของ Wisp](https://github.com/centillex-labs/wisp/blob/main/docs/qwen4-thai-fix.md) ชี้ว่าแถวของ token ไทยมี norm ต่ำกว่าภาษาอื่น ผมวัดซ้ำจากไฟล์จริงได้ ไทย 0.663, จีน 0.816, ASCII 0.825
+- **หลุดน้อยต่อ token แต่คำตอบยาว** โอกาสหลุดราว 0.5–0.9% ต่อ token เมื่อคำตอบยาวหลายร้อย token จึงหลุดในสัดส่วนสูง
 
-ค่าปรับแทบไม่ทำงานเมื่อเขียนจีนหรือโค้ด โมเดลจึงยังตอบภาษาจีนได้เมื่อถูกขอ ต่างจากการแบน token ทั้งหมด และไม่มีงานเพิ่มตอน inference
+## แนวคิดการแก้ปัญหา
+
+Wisp แก้ `lm_head.weight` (`W`) ครั้งเดียวก่อนใช้งาน ด้วยเมทริกซ์ rank 3:
+
+`W' = W + B·A`
+
+- **A** ตรวจบริบทจาก hidden state สุดท้าย: กำลังเขียนร้อยแก้วไทย, ไทยแบบเว้นวงเล็บสองภาษา, และเพิ่งจบ `</think>` คำนวณด้วย ridge regression แบบสูตรปิด ไม่ใช่การเทรนด้วย gradient
+- **B** คือค่าปรับราย token เช่น ลดคะแนนอักษรจีน 6.8 ขณะเขียนไทย
+
+ค่าปรับแทบไม่ทำงานเมื่อเขียนจีนหรือโค้ด โมเดลจึงยังตอบภาษาจีนได้เมื่อถูกขอ และไม่มีงานเพิ่มตอน inference
+
+### ทำไมไม่แบน token ต่างชาติไปเลย
+
+ผมเทียบ 3 วิธีบน `lm_head` จริงกับ hidden state 1,108 จุดที่ Centillex เผยแพร่ แบบ 5-fold ตัวเลขคือโอกาสได้ token จีนหรือต่างชาติต่อหนึ่ง token เมื่อปิดโหมดคิด
+
+| บริบท | เดิม | **Wisp** | ลบ 7 คะแนนทุกบริบท | แบน token |
+|---|---:|---:|---:|---:|
+| ร้อยแก้วไทย (ควรเป็น 0) | 0.50% | **0.00%** | 0.00% | 0.00% |
+| วงเล็บที่ขอคำต่างประเทศ (ควรคงเดิม) | 90.0% | **87.3%** | 34.4% | 0% |
+| จีน โค้ด และอื่นๆ (ควรคงเดิม) | 33.6% | **32.3%** | 14.5% | 0% |
+
+ทุกวิธีหยุดการหลุดได้ แต่ Wisp รักษาการเขียนภาษาอื่นไว้ได้ใกล้เดิมที่สุด ผลเต็มอยู่ใน [`results/head_analysis.txt`](results/head_analysis.txt)
+
+### สิ่งที่ทำใน repo นี้
+
+1. นำ `lm_head` ที่ 9meo แก้ด้วย Wisp v3.3 มาใส่ใน checkpoint ทางการของ Qwen โดยตรวจ SHA-256 ทั้งก่อนและหลัง tensor อื่นไม่เปลี่ยน
+2. รันบน vLLM ตามปกติที่ context 1M
+3. เทียบกับ Qwen4 เดิม, การแบน token และ OpenThai 2.2 ที่ fine-tune แล้ว
+4. ทดสอบเพิ่มเรื่อง MTP, prompt ยาว, ภาพ, การเรียก tool และความเร็ว
 
 ## วิธีใช้
 
@@ -65,13 +96,15 @@ API อยู่ที่ `http://127.0.0.1:8003/v1` ชื่อโมเดล
 | VRAM ที่ใช้ | 88.9 GB (โมเดล 37.5 GiB, KV cache 45.8 GiB) |
 | KV cache | 6.83 ล้าน token รองรับ request ขนาด 1M พร้อมกันได้ 6.5 ตามที่ vLLM รายงาน |
 
-ความเร็วบทความไทย ปิดโหมดคิด ไม่เกิน 800 token:
+## ชุดทดสอบและที่มา
 
-| request พร้อมกัน | ต่อ request | รวม |
-|---:|---:|---:|
-| 1 | 149 tok/s | 149 tok/s |
-| 8 | 81 tok/s | 619 tok/s |
-| 32 | 47 tok/s | 1,427 tok/s |
+| ชุดทดสอบ | ที่มา | ใช้วัด | สัญญาอนุญาต |
+|---|---|---|---|
+| [OpenThai-LangTest-v1](https://huggingface.co/datasets/iapp/OpenThai-LangTest-v1) | iApp Technology | ภาษาต่างประเทศหลุด, การตอบจีนเมื่อถูกขอ (หัวข้อ 1, 2) | CC BY-SA 4.0 |
+| [ThaiExam](https://huggingface.co/datasets/typhoon-ai/thai_exam) 565 ข้อ (O-NET, IC, TGAT, TPAT-1, A-Level) | ทีม Typhoon | ความแม่นเมื่อเปิดและปิด MTP (หัวข้อ 4) | Apache-2.0 |
+| [Hidden state 1,108 จุด](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-GGUF) | Centillex | เทียบ Wisp กับการแบน token แบบ offline | Apache-2.0 |
+| ภาพสีล้วน, คำถามสั้น, tool เครื่องคิดเลข, หารหัสในเอกสารยาว | เขียนเองใน [`tests/`](tests) | ผลข้างเคียงและ context 1M (หัวข้อ 2, 3) | – |
+| คัดลอกและเขียนบทความไทยตามความยาว prompt | เขียนเอง ใช้คำตอบในการทดสอบนี้เป็นเอกสารประกอบ | คำไทยเพี้ยนและคำตอบวนซ้ำ (หัวข้อ 5) | – |
 
 ## ผลทดสอบ
 
@@ -140,6 +173,7 @@ Wisp บน service เดียวกัน context 1M ข้อสอบไท
 | บทความไทย 1 / 8 / 32 request (tok/s รวม) | 148 / 609 / 1,396 | 156 / 667 / 1,519 |
 | ขนาด KV cache (token) | 6.83 ล้าน | 8.14 ล้าน |
 
+- รัน MTP 3 ซ้ำอีกรอบได้ 52.6%, 54.0% และ 81.5% ตามลำดับ
 - ความต่างของคะแนนข้อสอบอยู่ในช่วงความคลาดเคลื่อนทั้งหมด จึงไม่พบว่า MTP ทำให้คุณภาพลดลง คะแนนนี้ใช้เทียบกันเท่านั้น เพราะแบบปิดคิดบังคับให้ตอบสั้นมาก
 - บทความไทยเร็วขึ้นเล็กน้อยเมื่อปิด MTP แต่ข้อสอบเปิดคิดช้าลงราว 19% ผลจึงขึ้นกับงาน
 - คำตอบที่ temperature 0 ไม่คงที่: รันข้อสอบเดิมสองครั้งที่ 16 request พร้อมกัน เลือกคำตอบต่างกัน 97 จาก 565 ข้อ แต่คะแนนรวมใกล้กัน (289 และ 307) มีรายงานลักษณะนี้ใน [vLLM #73173](https://github.com/vllm-project/vllm/issues/73173)
@@ -148,8 +182,19 @@ Wisp บน service เดียวกัน context 1M ข้อสอบไท
 
 ทดสอบ prompt ราว 40 ถึง 44,000 token บน service จริง (MTP 3)
 
-- คัดลอกย่อหน้าไทยจากเอกสาร 1,024 ครั้ง ไม่มีตัวอักษรไทยผิด มี 3 ครั้งที่ลอกเครื่องหมายปิดท้ายติดมาด้วย
-- เขียนบทความไทย 768 ครั้ง ไม่พบว่าคำสะกดผิดเพิ่มตามความยาว prompt
+| prompt (token, ค่ากลาง) | คัดลอก: อักษรไทยผิด | บทความ: คำนอกพจนานุกรมต่อ 10,000 อักษรไทย | บทความวนซ้ำ |
+|---:|---:|---:|---:|
+| 125 | 0/128 | 1.7 | 0/96 |
+| 813 | 0/128 | 1.9 | 0/96 |
+| 1,502 | 0/128 | 1.3 | 0/96 |
+| 2,854 | 0/128 | 1.2 | 0/96 |
+| 5,615 | 0/128 | 0.9 | 0/96 |
+| 11,071 | 0/128 | 1.3 | 1/96 |
+| 21,932 | 0/128 | 1.7 | 0/96 |
+| 43,942 | 0/128 | 1.5 | 1/96 |
+
+- คัดลอกย่อหน้าไทย 1,024 ครั้ง ไม่มีตัวอักษรไทยผิด มี 3 ครั้งที่ลอกเครื่องหมายครอบย่อหน้าติดมาด้วย
+- ไม่พบว่าคำสะกดผิดเพิ่มตามความยาว prompt คำนอกพจนานุกรมส่วนใหญ่เป็นคำทับศัพท์
 - มี 2 จาก 768 บทความที่วนซ้ำเป็นอักขระไม่มีความหมายจนเต็ม `max_tokens` (prompt 11k และ 44k token) อาการนี้พบใน Qwen4 เดิมด้วย คือ 9 จาก 1,445 คำตอบในชุดปิดคิด เทียบกับ Wisp 1 จาก 1,445
 
 ควรตั้ง `max_tokens` และเปิดตัวตัดคำวนของ vLLM ในแต่ละ request ตัวอย่างนี้ตัดข้อความวนที่ 48 token และไม่กระทบตาราง 30 แถวที่ลอง แต่จะไม่จับรูปแบบที่ตัวเลขเปลี่ยนไปเรื่อยๆ เช่น `@[1]@[2]@[3]`
@@ -157,6 +202,21 @@ Wisp บน service เดียวกัน context 1M ข้อสอบไท
 ```json
 "repetition_detection": {"max_pattern_size": 12, "min_pattern_size": 1, "min_count": 24}
 ```
+
+### 6. ความเร็ว
+
+Service จริง context 1M และ MTP 3 บน RTX PRO 6000 Max-Q 1 ใบ เขียนบทความไทยไม่เกิน 800 token ต่อ request prompt สั้น และทุก prompt ไม่ซ้ำกัน
+
+| โหมด | request พร้อมกัน | token แรก | ต่อ request | รวม |
+|---|---:|---:|---:|---:|
+| ปิดคิด | 1 | 60 ms | 131 tok/s | 131 tok/s |
+| ปิดคิด | 8 | 74 ms | 84 tok/s | 643 tok/s |
+| ปิดคิด | 32 | 130 ms | 48 tok/s | 1,458 tok/s |
+| เปิดคิด | 1 | 33 ms | 191 tok/s | 185 tok/s |
+| เปิดคิด | 8 | 80 ms | 88 tok/s | 667 tok/s |
+| เปิดคิด | 32 | 140 ms | 50 tok/s | 1,491 tok/s |
+
+วัดรอบเดียว ตัวเลขที่ 1 request มาจากเพียง 5 คำตอบจึงแกว่งได้ รอบอื่นที่ใช้ prompt ต่างกันได้ 146–149 tok/s เมื่อปิดคิด แบบเปิดคิดนับ token ที่ใช้คิดด้วย
 
 ## อ่านตัวเลขอย่างไร
 
@@ -173,12 +233,27 @@ Wisp บน service เดียวกัน context 1M ข้อสอบไท
 
 ## ทดสอบซ้ำ
 
+รันจากโฟลเดอร์ของ repo นี้
+
 ```bash
 hf download iapp/OpenThai-LangTest-v1 --repo-type dataset --include "lang*" --local-dir langtest && cd langtest
 python3 ../tests/run_ab.py http://127.0.0.1:8003 qwen4-35b-a3b-th wisp nothink   # หรือ think
 python3 ../tests/score_ab.py out langtest_v1.jsonl
 python3 ../tests/smoke_live.py http://127.0.0.1:8003 qwen4-35b-a3b-th langtest_v1.jsonl live.jsonl
 python3 ../tests/color_test.py http://127.0.0.1:8003 qwen4-35b-a3b-th wisp
+python3 ../tests/speed.py http://127.0.0.1:8003 qwen4-35b-a3b-th
+
+# MTP: รันครั้งละค่า แล้วเปิด vLLM ใหม่ด้วย MTP_TOKENS=0
+hf download typhoon-ai/thai_exam --repo-type dataset --include "data/*" --local-dir thai_exam
+python3 ../tests/mtp_compare.py http://127.0.0.1:8003 qwen4-35b-a3b-th mtp3
+
+# prompt ยาว
+pip install pythainlp numpy gguf
+python3 ../tests/long_prompt.py http://127.0.0.1:8003 qwen4-35b-a3b-th
+python3 ../tests/score_long.py out/long_prompt.json
+
+# วิเคราะห์ lm_head แบบ offline ไม่ใช้ GPU (โหลดราว 2 GB)
+python3 ../tests/analyze_head.py headdata
 ```
 
 ## ไฟล์
@@ -188,9 +263,17 @@ python3 ../tests/color_test.py http://127.0.0.1:8003 qwen4-35b-a3b-th wisp
 | [`serving/build_th_checkpoint.py`](serving/build_th_checkpoint.py) | สร้าง checkpoint และตรวจ hash |
 | [`serving/run-vllm.sh`](serving/run-vllm.sh) | ตัวอย่างการรัน vLLM |
 | [`serving/token_scripts.py`](serving/token_scripts.py) | ตัวจำแนกอักษรที่ตัวให้คะแนนใช้ |
-| [`tests/`](tests) | สคริปต์รันโจทย์ ให้คะแนน และทดสอบ service |
+| [`tests/`](tests) | สคริปต์รันโจทย์ ให้คะแนน วัดความเร็ว และวิเคราะห์ `lm_head` |
 | [`results/`](results) | คะแนนและคำตอบดิบ (`mask1` คือแบน token, `live_1m_mtp3` คือ service จริง) |
+
+## ข้อสงวนสิทธิ์ (Disclaimer)
+
+- เป็นการทดสอบส่วนตัวเพื่อการศึกษา บน GPU 1 ใบ ส่วนใหญ่รันรอบเดียว ตัวเลขอาจต่างไปเมื่อใช้ GPU, driver, vLLM หรือค่า sampling อื่น
+- ไม่ได้จัดทำ สนับสนุน หรือรับรองโดย Centillex, คุณชาญวิทย์, 9meo, iApp, ทีม Typhoon, Qwen, vLLM หรือ NVIDIA ข้อผิดพลาดในการทดสอบและการตีความเป็นของผมเอง
+- ให้ใช้ตามสภาพที่เป็นอยู่ ไม่มีการรับประกัน ควรทดสอบกับงานของคุณเองก่อนใช้จริง
+- คำตอบใน `results/` สร้างโดยโมเดลและไม่ได้ตรวจความถูกต้อง อย่าใช้เป็นข้อมูลอ้างอิงหรือคำแนะนำ
+- ชื่อผลิตภัณฑ์และเครื่องหมายการค้าเป็นของเจ้าของแต่ละราย
 
 ## สิทธิ์การใช้งานของต้นทาง
 
-โมเดลของ Qwen, 9meo, Centillex และ iApp ระบุเป็น Apache-2.0, โค้ด Wisp เป็น MIT และ OpenThai-LangTest-v1 เป็น CC BY-SA 4.0 repo นี้ไม่ได้แจกน้ำหนักโมเดลหรือโจทย์ซ้ำ ให้ดาวน์โหลดจากต้นทาง
+โมเดลของ Qwen, 9meo, Centillex และ iApp ระบุเป็น Apache-2.0, โค้ด Wisp เป็น MIT และ OpenThai-LangTest-v1 เป็น CC BY-SA 4.0 และ ThaiExam เป็น Apache-2.0 repo นี้ไม่ได้แจกน้ำหนักโมเดลหรือโจทย์ซ้ำ ให้ดาวน์โหลดจากต้นทาง
