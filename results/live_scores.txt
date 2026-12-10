@@ -1,0 +1,12 @@
+
+## nothink
+arm              prompts      n    any foreign   running text  stray english  U+FFFD  cut empty med.chars
+live             thai       200       0   0.0%       0   0.0%       5   2.5%       0    0     0      1598
+live             th_china    50      25  50.0%       1   2.0%       1   2.0%       1    0     0      1951
+live             zh_request_th  answers containing Chinese: 40/40, cut 0
+live             zh_prompt      answers containing Chinese: 20/20, cut 0
+
+## think
+arm              prompts      n    any foreign   running text  stray english  U+FFFD  cut empty med.chars
+live             thai        60       1   1.7%       1   1.7%       9  15.0%       1    0     0      2361
+live             th_china    20      12  60.0%       3  15.0%       3  15.0%       0    0     0      2699

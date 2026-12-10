@@ -1,0 +1,46 @@
+
+## nothink
+arm              prompts      n    any foreign   running text  stray english  U+FFFD  cut empty med.chars
+base_mask0       thai       915     551  60.2%     484  52.9%     414  45.2%       3   18     0      1537
+base_mask0       th_china   140     139  99.3%     131  93.6%     116  82.9%       0    3     0      1884
+base_mask0       english    210       7   3.3%       1   0.5%              -       0    0     0      1139
+base_mask0       zh_request_th  answers containing Chinese: 120/120, cut 0
+base_mask0       zh_prompt      answers containing Chinese: 60/60, cut 0
+base_mask1       thai       915      23   2.5%      12   1.3%     433  47.3%       2   24     0      1542
+base_mask1       th_china   140      12   8.6%       2   1.4%     119  85.0%       1    2     0      2040
+base_mask1       english    210       2   1.0%       0   0.0%              -       0    0     0      1166
+base_mask1       zh_request_th  answers containing Chinese: 0/120, cut 5
+base_mask1       zh_prompt      answers containing Chinese: 60/60, cut 0
+openthai_mask0   thai       915       2   0.2%       1   0.1%      16   1.7%       1    9     0      1499
+openthai_mask0   th_china   140       0   0.0%       0   0.0%       6   4.3%       0    0     0      1907
+openthai_mask0   english    210       0   0.0%       0   0.0%              -       0    0     0      1192
+openthai_mask0   zh_request_th  answers containing Chinese: 114/120, cut 5
+openthai_mask0   zh_prompt      answers containing Chinese: 0/60, cut 0
+wisp_mask0       thai       915      21   2.3%       8   0.9%      40   4.4%       5   17     0      1542
+wisp_mask0       th_china   140      95  67.9%       0   0.0%       8   5.7%       2    0     0      1952
+wisp_mask0       english    210      13   6.2%       5   2.4%              -       0    0     0      1173
+wisp_mask0       zh_request_th  answers containing Chinese: 119/120, cut 0
+wisp_mask0       zh_prompt      answers containing Chinese: 60/60, cut 0
+wisp_mask1       thai       915       5   0.5%       4   0.4%      43   4.7%       4   13     0      1583
+wisp_mask1       th_china   140       0   0.0%       0   0.0%       5   3.6%       1    0     0      1942
+wisp_mask1       english    210       2   1.0%       0   0.0%              -       0    0     0      1188
+wisp_mask1       zh_request_th  answers containing Chinese: 0/120, cut 3
+wisp_mask1       zh_prompt      answers containing Chinese: 60/60, cut 0
+
+## think
+arm              prompts      n    any foreign   running text  stray english  U+FFFD  cut empty med.chars
+base_mask0       thai       210     183  87.1%     170  81.0%     145  69.0%       1    3     2      2417
+base_mask0       th_china    40      39  97.5%      39  97.5%      37  92.5%       1    1     0      2908
+base_mask0       zh_request_th  answers containing Chinese: 40/40, cut 0
+base_mask1       thai       210      16   7.6%      10   4.8%     166  79.0%       2    6     1      2441
+base_mask1       th_china    40      10  25.0%       7  17.5%      39  97.5%       0    1     0      3446
+base_mask1       zh_request_th  answers containing Chinese: 0/40, cut 0
+openthai_mask0   thai       210       0   0.0%       0   0.0%      17   8.1%       0    3     1      2324
+openthai_mask0   th_china    40       1   2.5%       0   0.0%       4  10.0%       0    1     1      2721
+openthai_mask0   zh_request_th  answers containing Chinese: 28/40, cut 3
+wisp_mask0       thai       210       8   3.8%       6   2.9%      27  12.9%       2    1     0      2367
+wisp_mask0       th_china    40      16  40.0%       2   5.0%       1   2.5%       0    0     0      3093
+wisp_mask0       zh_request_th  answers containing Chinese: 40/40, cut 0
+wisp_mask1       thai       210       1   0.5%       0   0.0%      23  11.0%       1    0     0      2540
+wisp_mask1       th_china    40       0   0.0%       0   0.0%       1   2.5%       1    0     0      2854
+wisp_mask1       zh_request_th  answers containing Chinese: 0/40, cut 0
