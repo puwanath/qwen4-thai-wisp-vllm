@@ -8,7 +8,7 @@ GPU_ID="${GPU_ID:-0}"; HOST="${HOST:-127.0.0.1}"; PORT="${PORT:-8003}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-1048576}"   # 1M; lower it on a smaller card
 GPU_UTIL="${GPU_UTIL:-0.92}"; MAX_NUM_SEQS="${MAX_NUM_SEQS:-64}"
 KV_DTYPE="${KV_DTYPE:-nvfp4}"               # use fp8 if the card does not support nvfp4
-MTP_TOKENS="${MTP_TOKENS:-3}"               # 0 turns speculative decoding off (see the README before using it)
+MTP_TOKENS="${MTP_TOKENS:-3}"               # 0 turns speculative decoding off; compare on your workload
 SPEC=(); [ "$MTP_TOKENS" = 0 ] || SPEC=(--speculative-config "{\"method\":\"mtp\",\"num_speculative_tokens\":$MTP_TOKENS}")
 
 # The API has no key here, so it listens on localhost. Add --api-key before setting HOST=0.0.0.0.

@@ -1,0 +1,30 @@
+mtp3 exam_sampled: 1217/2260 = 53.8% noparse=206 fin={'length': 1644, 'stop': 616} 53s
+mtp3 exam_greedy: 302/565 = 53.5% noparse=56 fin={'length': 408, 'stop': 157} 66s
+mtp3 exam_think: 159/200 = 79.5% noparse=1 fin={'stop': 199, 'length': 1} 198s
+mtp3 fact ธงชาติไทยแถบนอกสุดสีอะไร ตอบสั้นๆ 145/200 [('**ดำ** ครับ', 27), ('**ดำ** ครับ (แถบนอกสุดบน', 22), ('**ดำ** (แถบนอกสุดบนและล่', 3)]
+mtp3 fact ดาวเคราะห์ที่ใหญ่ที่สุดในระบบสุริย 200/200 []
+mtp3 fact เมืองหลวงของออสเตรเลียคือเมืองอะไร 200/200 []
+mtp3 fact ปี พ.ศ. 2569 ตรงกับ ค.ศ. อะไร ตอบส 200/200 []
+mtp3 fact 17 คูณ 24 เท่ากับเท่าไร ตอบสั้นๆ 200/200 []
+mtp3 image red 167/200
+mtp3 image blue 200/200
+mtp3 lang Counter({'stop': 300}) suspects Counter({'stop': 89, 'length': 11}) 410s
+mtp3 speed c=1 per-request=148 total=148 tok/s
+mtp3 speed c=8 per-request=79 total=609 tok/s
+mtp3 speed c=32 per-request=46 total=1396 tok/s
+mtp3 DONE 529s
+mtp0 exam_sampled: 1184/2260 = 52.4% noparse=227 fin={'length': 1633, 'stop': 627} 97s
+mtp0 exam_greedy: 302/565 = 53.5% noparse=56 fin={'length': 414, 'stop': 151} 119s
+mtp0 exam_think: 165/200 = 82.5% noparse=4 fin={'stop': 198, 'length': 2} 332s
+mtp0 fact ธงชาติไทยแถบนอกสุดสีอะไร ตอบสั้นๆ 200/200 []
+mtp0 fact ดาวเคราะห์ที่ใหญ่ที่สุดในระบบสุริย 200/200 []
+mtp0 fact เมืองหลวงของออสเตรเลียคือเมืองอะไร 200/200 []
+mtp0 fact ปี พ.ศ. 2569 ตรงกับ ค.ศ. อะไร ตอบส 200/200 []
+mtp0 fact 17 คูณ 24 เท่ากับเท่าไร ตอบสั้นๆ 200/200 []
+mtp0 image red 173/200
+mtp0 image blue 200/200
+mtp0 lang Counter({'stop': 300}) suspects Counter({'stop': 91, 'length': 9}) 617s
+mtp0 speed c=1 per-request=156 total=156 tok/s
+mtp0 speed c=8 per-request=87 total=667 tok/s
+mtp0 speed c=32 per-request=50 total=1519 tok/s
+mtp0 DONE 728s
