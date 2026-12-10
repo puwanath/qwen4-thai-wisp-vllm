@@ -1,0 +1,10 @@
+targets 64 filler docs 451
+0 prompt tok median 125 exact copy T0 64 / 64 sampled 64 gen chars 237052 {'stop': 224} 99s
+1000 prompt tok median 813 exact copy T0 64 / 64 sampled 64 gen chars 226003 {'stop': 224} 214s
+2000 prompt tok median 1502 exact copy T0 64 / 64 sampled 63 gen chars 226067 {'stop': 224} 332s
+4000 prompt tok median 2854 exact copy T0 64 / 64 sampled 64 gen chars 228819 {'stop': 224} 464s
+8000 prompt tok median 5615 exact copy T0 64 / 64 sampled 64 gen chars 235409 {'stop': 224} 609s
+16000 prompt tok median 11071 exact copy T0 64 / 64 sampled 64 gen chars 244282 {'stop': 223, 'length': 1} 795s
+32000 prompt tok median 21932 exact copy T0 63 / 64 sampled 63 gen chars 236334 {'stop': 224} 1062s
+64000 prompt tok median 43942 exact copy T0 64 / 64 sampled 64 gen chars 242129 {'stop': 223, 'length': 1} 1497s
+DONE
